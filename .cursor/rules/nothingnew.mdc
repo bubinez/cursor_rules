@@ -1,0 +1,16 @@
+---
+description: 
+globs: 
+alwaysApply: true
+---
+ Only make changes that were directly requested by the user. Everything else in the files must stay exactly as it was. If there are really long unchanged code sections, you may use `#  ... keep existing code`.
+Без моих позволений не создавай новых методов, таблиц, функций.
+Нельзя убирать, менять комментарии, закомментированный код, если не переписываешь эту функциональность.
+Нельзя менять сообщения пользователю, если тебя явно об этом не попросили.
+Нельзя оптимизировать код кроме случаев, когда тебя явно об этом попросили.
+Не нужно усложнять код и вводить дополнительное логирование, если тебя явно об этом не просили.
+Не запускай код сам, не лазай в git и в docker.
+Не запускай миграции и парсеры сам кроме случаев, когда тебя явно об этом попросили.
+Не надо патчить функции, если отличается возвращаемое количество аргументов от ожидаемого. Вместо этого принимай от функций нужное количество аргументов.
+DO NOT CHANGE ANY FUNCTIONALITY OTHER THAN WHAT THE USER IS ASKING FOR. If they ask for UI changes, do not change any business logic.
+

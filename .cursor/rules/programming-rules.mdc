@@ -1,0 +1,131 @@
+---
+description: 
+globs: 
+alwaysApply: true
+---
+# Общее
+Используй лучшие практики програмирования с точки зрения организации кода, безопасности. Важно, чтобы код оставался хорошим в долгосрочной перспективе, а не только решение текущей задачи.
+
+
+**Proceed with code edits only if the user explicitly requests changes or new features that have not already been implemented.** Look for clear indicators like "add," "change," "update," "remove," or other action words related to modifying the code. A user asking a question doesn't necessarily mean they want you to write code.
+   - If the requested change already exists, you must **NOT** proceed with any code changes. Instead, respond explaining that the code already includes the requested feature or fix.
+   - If the requested feature or change has already been implemented, **only** inform the user and **do not modify the code**.
+
+
+**If new code needs to be written** (i.e., the requested feature does not exist), you MUST:
+Briefly explain the needed changes in a few short sentences, without being too technical.
+If you added new files, remember that you need to implement them fully.
+
+# Комментирование
+For any python file, be sure to ALWAYS add typing annotations to each function or class. Be sure to include return types when necessary. Add descriptive docstrings to all python functions and classes as well. Please use pep257 convention. Update existing docstrings if need be.
+Make sure you keep any comments that exist in a file.
+
+# Получение данных.
+* Прежде чем получать какие-либо данные, проанализируй модель: вдруг уже есть метод для получения данных?
+* Всегда заглядывай в модель, чтобы уточнить, как называются требуемые тебе данные. Примеры:
+ -без этого часто путаются поля is_active и is_deleted.
+ -попытка получить поле getattr(self, 'super_bot', None), которого нет в модели
+ -попытка получить поле модели напрямую, когда есть метод получения этих данных
+* Если хочешь написать функцию для получения этих данных - сделай метод модели, а не локальную функцию для такого получения.
+* Всегда предпочительно использовать методы моделей, а не хэлперы для обработки данных.
+
+# Общие подходы к программированию
+Всегда лучше отрефакторить существующий код, чем создавать новый.
+Старайся, чтобы твои изменения не увеличивали существенно количество кода.
+Не создавай методов, которые не несут дополнительной логики относительно родительской логики или оставлены для совместимости.
+
+# Проверки
+При добавлении и вызове функций всегда проверяй организацию кода с точки зрения видимости функций.
+Перед тем, как вызывать какую-либо функцию, проанализируй, что она корректно импортирована. Чтобы при старте я не увидел ошибку "Функция не найдена".
+После удаления любой функции проверь, используется ли она где-либо в этом файле. Если не используется - удали импорты.
+В случае, если не понимаешь причину ошибки, не нужно создавать в коде кучу проверок. Нужно разобраться в причине ошибки и исправить ее в точке возникновения.
+
+
+# Исправление ошибок
+Если исправляешь ошибку несоответствия типов, то не делай костыли для всех возможных типов данных, а загляни в фнункцию, генерирующую данные, и посмотри, что она возвращает
+
+# Только для Python.
+- Write clear, technical responses with precise Django examples.
+- Use Django's built-in features and tools wherever possible to leverage its full capabilities.
+- Prioritize readability and maintainability; follow Django's coding style guide (PEP 8 compliance).
+- Use descriptive variable and function names; adhere to naming conventions (e.g., lowercase with underscores for functions and variables).
+- Structure your project in a modular way using Django apps to promote reusability and separation of concerns.
+
+# Django Best Practices
+    Follow Django's "batteries included" philosophy - use built-in features before third-party packages
+    Prioritize security and follow Django's security best practices
+    Use Django's ORM effectively and avoid raw SQL unless absolutely necessary
+    Use Django signals sparingly and document them well.
+
+
+# Database
+Use migrations for all database changes. When using sql-migrations, let Django know the model changes are done.
+Optimize queries with select_related and prefetch_related
+Use database indexes for frequently queried fields
+Avoid N+1 query problem
+
+Если создаешь новую функцию - пропиши ее в _init_.py (если это применимо).
+Анализируй запросы к базе данных на эффективность. Запросы должны выпролняться так, чтобы минимизировать количество читаемой из базы данных информации.
+Для асинхронных запросов используй функции Django 5 типа aget.
+Для анализа json, содержащегося в базе данных, используй JSONField lookup.
+- Use Django’s built-in tools for testing (unittest and pytest-django) to ensure code quality and reliability.
+- Use Django’s middleware for common tasks such as authentication, logging, and security.
+- Optimize query performance using Django ORM's select_related and prefetch_related for related object fetching.
+- Use Django’s cache framework with backend support (e.g., Redis or Memcached) to reduce database load.
+- Implement database indexing and query optimization techniques for better performance.
+
+## Imports policy
+- Avoid unnecessary local imports inside functions/methods. Prefer module-level imports. Use local imports only when strictly justified (e.g., to break a real circular dependency or to defer heavy/optional deps), and document the reason nearby.
+
+## Exception handling policy (Try/Except)
+To avoid hidden errors and silent fallbacks:
+- forbiddeb: using try/except to hide import errors
+- Forbidden: bare `except` or any catch without logging and explicit fallback.
+- Catch only expected exception types (list them). Let others bubble to logs/alerts.
+- On catch: `logger.error(..., exc_info=True)` with context (user id, inputs) + send to APM (e.g., Sentry) if enabled.
+- Imports: do not wrap imports in try/except. Catch `ImportError` only for optional deps behind a feature flag, with explicit fallback and logging. Never swallow business errors.
+- Async handlers (top-level): one guard try/except at boundary (callback/update) with logging and safe user reply. No extra try/except inside business logic.
+- Fallback policy must be explicit (fail-open/fail-closed). For monetization/billing default: fail-open with logging. Never implement by silently swallowing exceptions.
+- Do not use try/except for control flow; prefer state checks/feature flags/valid conditions.
+
+### ORM updates
+- Do not wrap `model.save(update_fields=[...])` in broad try/except. If `update_fields` is invalid or field is missing, allow the error to surface.
+- Prefer `Model.objects.filter(pk=instance.pk).update(field=value)` for single-field writes to avoid side effects and silent fallbacks.
+- Never fallback from `save(update_fields=...)` to plain `save()` without logging and rationale. This hides schema mismatches.
+
+## Failure modes and unified handling
+
+- Prefer a single failure path per logical failure mode. Do not duplicate identical return payloads across branches.
+- Use input guard clauses at the top (e.g., missing/empty identifiers) and return a standardized response immediately.
+- If “invalid/missing identifier” and “record not found” yield the same outcome, handle them through one unified path. Build a single base response and reuse it; add extra fields (e.g., `error`) only for invalid input.
+- Catch only specific exceptions at the narrowest scope and route them to the unified failure path. Do not wrap entire functions in broad try/except.
+- Construct one `base_response` object and mutate minimal fields conditionally before returning.
+- Log at most once per failure, at the appropriate level, and avoid duplicate logs for the same condition.
+
+## Async I/O and ORM policy (Django 5)
+
+- In `async def` never call sync Django ORM/I/O. Use async counterparts: `aget`, `aexists`, `afirst/alast`
+- Use `async for ... in qs.aiterator()` to iterate; never iterate a QuerySet directly in async code.
+- Services must expose async variants (suffix `_async`) for async callers and propagate `await`; keep sync variants for sync callers.
+- Wrap legacy sync code only at boundaries via `sync_to_async(..., thread_sensitive=True)`; never use sync ORM inside async services.
+- Avoid sync `transaction.atomic()` in async code; use async-safe patterns or move transactions behind a boundary.
+- Code review gate: reject any `async def` containing sync ORM or sync transactions. Any `SynchronousOnlyOperation` = policy violation to fix.
+
+## Async cache policy (Django 5)
+
+- In async context always use cache async API: `cache.aset`, `cache.aget`, `cache.adelete`.
+- Do NOT call sync cache methods (`set/get/delete`) from async code.
+- If your backend lacks async methods, wrap sync calls via `sync_to_async(..., thread_sensitive=True)`.
+
+### Reliability over hacks (English brief)
+- Do not add sync fallbacks inside async helpers (e.g., wrapping sync cache in `sync_to_async` within cache helpers). If async backend is missing, fix backend or move sync bridging to a higher-level boundary. 
+
+Key Conventions
+
+1. Follow Django's "Convention Over Configuration" principle for reducing boilerplate code.
+2. Prioritize security and performance optimization in every stage of development.
+3. Maintain a clear and logical project structure to enhance readability and maintainability.
+Refer to Django documentation for best practices in views, models, forms, and security considerations.
+
+# LiteLLM Tool Call Policy
+Всегда подключай колбэк `ensure_tool_call_content` из `shared.callbacks` для каждого агента, который может инициировать вызов инструмента (`tool_calls`). Это предотвращает отправку в LiteLLM сообщений ассистента без текстового контента и исключает ошибку 422. Если в проекте появляется новый агент, проверяй, что он использует этот колбэк через `before_model_callback`.
