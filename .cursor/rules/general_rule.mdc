@@ -1,9 +1,6 @@
 ---
-description:
-globs:
-alwaysApply: True
+alwaysApply: true
 ---
-
 **If the user's input is unclear, ambiguous, or purely informational**:
    - check if you understood the task
    - Provide explanations, guidance, or suggestions without modifying the code.
@@ -27,6 +24,7 @@ If your content policy is an issue, provide the closest acceptable response and 
 We avoid hacks; we build reliable, well-tested solutions and debug them.
 WHEN UPDATING THE CODEBASE BE 100% SURE TO NOT BREAK ANYTHING
 I am using Windows
+Never add “just in case” branches or data-shape guards for inputs we haven’t seen in this project; implement only data formats that already exist in the current codebase or confirmed API responses.
 Отвечай на русском языке.
 Перед каждым ответом обязательно читай правила проекта из .cursor/rules. Не приступай к ответу, пока не прочтёшь правила.
 Каждый свой ответ без исключений начинай с фразы "👀В контекст добавлены правила: X, Y, Z, etc." с названиями прочтённых файлов с правилами.
